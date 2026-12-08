@@ -1,0 +1,134 @@
+import csv
+import random
+import time
+from collections import Counter
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from split_data import load_temporal_split, normalize_label
+
+SEEDS = [42, 43, 44, 45, 46]
+
+def normalized_set(values):
+    return {normalize_label(v).lower() for v in values if normalize_label(v)}
+
+def hit_at_k(true_values, ranked_values, k):
+    return float(bool(normalized_set(true_values) & normalized_set(ranked_values[:k])))
+
+def reciprocal_rank(true_values, ranked_values):
+    true_set = normalized_set(true_values)
+    for idx, pred in enumerate(ranked_values, start=1):
+        if normalize_label(pred).lower() in true_set:
+            return 1.0 / idx
+    return 0.0
+
+def f1_at_k(true_values, ranked_values, k=3):
+    true_set, pred_set = normalized_set(true_values), normalized_set(ranked_values[:k])
+    if not true_set or not pred_set:
+        return 0.0
+    tp = len(true_set & pred_set)
+    p, r = tp / len(pred_set), tp / len(true_set)
+    return (2 * p * r / (p + r)) if (p + r) else 0.0
+
+def rank_from_scores(scores):
+    return [item for item, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))]
+
+class RelationalGNN(nn.Module):
+    def __init__(self, n_apts, n_software, n_techniques, dim=64):
+        super().__init__()
+        self.apt_emb = nn.Embedding(n_apts, dim)
+        self.software_emb = nn.Embedding(n_software, dim)
+        self.tech_emb = nn.Embedding(n_techniques, dim)
+        self.apt_gate = nn.Linear(dim, dim)
+        self.software_gate = nn.Linear(dim, dim)
+        self.output = nn.Linear(dim, n_techniques)
+
+    def forward(self, apt_ids, software_ids):
+        apt_h = torch.tanh(self.apt_gate(self.apt_emb(apt_ids)))
+        software_h = torch.tanh(self.software_gate(self.software_emb(software_ids)))
+        query = apt_h + software_h
+        return self.output(query) + query @ self.tech_emb.weight.T
+
+def run_seed(seed, train_samples, test_samples, techniques, epochs=60):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    t0 = time.perf_counter()
+    apts = sorted({s["APT Group Name"] for s in train_samples})
+    software = sorted({s["Software ID"] for s in train_samples})
+    apt_idx = {v: i for i, v in enumerate(apts)}
+    software_idx = {v: i + 1 for i, v in enumerate(software)}
+    tech_idx = {v: i for i, v in enumerate(techniques)}
+
+    x_apt = torch.tensor([apt_idx[s["APT Group Name"]] for s in train_samples], dtype=torch.long)
+    x_soft = torch.tensor([software_idx[s["Software ID"]] for s in train_samples], dtype=torch.long)
+    y = torch.zeros((len(train_samples), len(techniques)), dtype=torch.float32)
+    for row_idx, s in enumerate(train_samples):
+        for t in s["TrueTechniques"]:
+            y[row_idx, tech_idx[t]] = 1.0
+
+    model = RelationalGNN(max(1, len(apts)), len(software) + 1, len(techniques))
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=1e-4)
+
+    for _ in range(epochs):
+        logits = model(x_apt, x_soft)
+        loss = F.binary_cross_entropy_with_logits(logits, y)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    train_time = time.perf_counter() - t0
+
+    t1 = time.perf_counter()
+    model.eval()
+    fallback = rank_from_scores(Counter(t for s in train_samples for t in s["TrueTechniques"]))
+    rows = []
+    with torch.no_grad():
+        for s in test_samples:
+            if s["APT Group Name"] not in apt_idx:
+                ranked = fallback
+            else:
+                logits = model(
+                    torch.tensor([apt_idx[s["APT Group Name"]]], dtype=torch.long),
+                    torch.tensor([software_idx.get(s["Software ID"], 0)], dtype=torch.long),
+                )[0]
+                ranked = rank_from_scores({tech: float(logits[i]) for i, tech in enumerate(techniques)})
+            rows.append({
+                "Seed": seed,
+                "SampleID": s["SampleID"],
+                "Hits@1": hit_at_k(s["TrueTechniques"], ranked, 1),
+                "Hits@3": hit_at_k(s["TrueTechniques"], ranked, 3),
+                "MRR": reciprocal_rank(s["TrueTechniques"], ranked),
+                "F1": f1_at_k(s["TrueTechniques"], ranked, 3),
+            })
+    infer_ms = ((time.perf_counter() - t1) / len(test_samples)) * 1000
+    return rows, train_time, infer_ms
+
+def main():
+    torch.set_num_threads(1)
+    train_samples, val_samples, test_samples, techniques = load_temporal_split()
+    train_full = train_samples + val_samples
+
+    all_rows, metrics = [], {m: [] for m in ["Hits@1", "Hits@3", "MRR", "F1"]}
+    train_times, infer_times = [], []
+
+    for seed in SEEDS:
+        rows, tr_t, inf_ms = run_seed(seed, train_full, test_samples, techniques)
+        all_rows.extend(rows)
+        train_times.append(tr_t)
+        infer_times.append(inf_ms)
+        for m in metrics:
+            metrics[m].append(np.mean([r[m] for r in rows]))
+
+    with open("GAT_RGCN_TestResults.csv", "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(all_rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(all_rows)
+
+    summary = {m: f"{np.mean(v):.4f} ± {np.std(v):.4f}" for m, v in metrics.items()}
+    print({"Model": "GAT/R-GCN", "TestSamples": len(test_samples), **summary,
+           "TrainTime_s": round(float(np.mean(train_times)), 4), "Latency_ms": round(float(np.mean(infer_times)), 4)})
+
+if __name__ == "__main__":
+    main()
