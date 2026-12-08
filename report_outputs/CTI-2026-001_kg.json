@@ -1,0 +1,278 @@
+{
+  "report_id": "CTI-2026-001",
+  "nodes": [
+    {
+      "id": "APT-Example",
+      "type": "ThreatActor"
+    },
+    {
+      "id": "CTI-2026-001",
+      "type": "Report"
+    },
+    {
+      "id": "ExampleLoader",
+      "type": "Malware"
+    },
+    {
+      "id": "198.51.100.25",
+      "type": "Indicator"
+    },
+    {
+      "id": "E1",
+      "type": "Event",
+      "trust": 0.98
+    },
+    {
+      "id": "T1204",
+      "type": "Technique"
+    },
+    {
+      "id": "Execution",
+      "type": "Tactic"
+    },
+    {
+      "id": "E2",
+      "type": "Event",
+      "trust": 0.98
+    },
+    {
+      "id": "T1059",
+      "type": "Technique"
+    },
+    {
+      "id": "Execution",
+      "type": "Tactic"
+    },
+    {
+      "id": "E3",
+      "type": "Event",
+      "trust": 0.88
+    },
+    {
+      "id": "T1071",
+      "type": "Technique"
+    },
+    {
+      "id": "Command and Control",
+      "type": "Tactic"
+    },
+    {
+      "id": "E4",
+      "type": "Event",
+      "trust": 0.98
+    },
+    {
+      "id": "T1082",
+      "type": "Technique"
+    },
+    {
+      "id": "Discovery",
+      "type": "Tactic"
+    },
+    {
+      "id": "E5",
+      "type": "Event",
+      "trust": 0.98
+    },
+    {
+      "id": "T1003",
+      "type": "Technique"
+    },
+    {
+      "id": "Credential Access",
+      "type": "Tactic"
+    },
+    {
+      "id": "E6",
+      "type": "Event",
+      "trust": 0.98
+    },
+    {
+      "id": "T1021",
+      "type": "Technique"
+    },
+    {
+      "id": "Lateral Movement",
+      "type": "Tactic"
+    }
+  ],
+  "edges": [
+    {
+      "source": "APT-Example",
+      "relation": "REPORTED_IN",
+      "target": "CTI-2026-001",
+      "trust": 1.0
+    },
+    {
+      "source": "APT-Example",
+      "relation": "USES_MALWARE",
+      "target": "ExampleLoader",
+      "trust": 0.95
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "COMMUNICATES_WITH",
+      "target": "198.51.100.25",
+      "trust": 0.95
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "OBSERVED_EVENT",
+      "target": "E1",
+      "trust": 0.98
+    },
+    {
+      "source": "E1",
+      "relation": "MAPS_TO",
+      "target": "T1204",
+      "trust": 0.98
+    },
+    {
+      "source": "T1204",
+      "relation": "HAS_TACTIC",
+      "target": "Execution",
+      "trust": 1.0
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "OBSERVED_EVENT",
+      "target": "E2",
+      "trust": 0.98
+    },
+    {
+      "source": "E2",
+      "relation": "MAPS_TO",
+      "target": "T1059",
+      "trust": 0.98
+    },
+    {
+      "source": "T1059",
+      "relation": "HAS_TACTIC",
+      "target": "Execution",
+      "trust": 1.0
+    },
+    {
+      "source": "T1204",
+      "relation": "FOLLOWS",
+      "target": "T1059",
+      "trust": 0.98
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "OBSERVED_EVENT",
+      "target": "E3",
+      "trust": 0.88
+    },
+    {
+      "source": "E3",
+      "relation": "MAPS_TO",
+      "target": "T1071",
+      "trust": 0.88
+    },
+    {
+      "source": "T1071",
+      "relation": "HAS_TACTIC",
+      "target": "Command and Control",
+      "trust": 1.0
+    },
+    {
+      "source": "T1059",
+      "relation": "FOLLOWS",
+      "target": "T1071",
+      "trust": 0.88
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "OBSERVED_EVENT",
+      "target": "E4",
+      "trust": 0.98
+    },
+    {
+      "source": "E4",
+      "relation": "MAPS_TO",
+      "target": "T1082",
+      "trust": 0.98
+    },
+    {
+      "source": "T1082",
+      "relation": "HAS_TACTIC",
+      "target": "Discovery",
+      "trust": 1.0
+    },
+    {
+      "source": "T1071",
+      "relation": "FOLLOWS",
+      "target": "T1082",
+      "trust": 0.98
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "OBSERVED_EVENT",
+      "target": "E5",
+      "trust": 0.98
+    },
+    {
+      "source": "E5",
+      "relation": "MAPS_TO",
+      "target": "T1003",
+      "trust": 0.98
+    },
+    {
+      "source": "T1003",
+      "relation": "HAS_TACTIC",
+      "target": "Credential Access",
+      "trust": 1.0
+    },
+    {
+      "source": "T1082",
+      "relation": "FOLLOWS",
+      "target": "T1003",
+      "trust": 0.98
+    },
+    {
+      "source": "CTI-2026-001",
+      "relation": "OBSERVED_EVENT",
+      "target": "E6",
+      "trust": 0.98
+    },
+    {
+      "source": "E6",
+      "relation": "MAPS_TO",
+      "target": "T1021",
+      "trust": 0.98
+    },
+    {
+      "source": "T1021",
+      "relation": "HAS_TACTIC",
+      "target": "Lateral Movement",
+      "trust": 1.0
+    },
+    {
+      "source": "T1003",
+      "relation": "FOLLOWS",
+      "target": "T1021",
+      "trust": 0.98
+    },
+    {
+      "source": "T1021",
+      "relation": "PREDICTED_NEXT_TTP",
+      "target": "T1027",
+      "confidence": 23.4,
+      "status": "hypothesis"
+    },
+    {
+      "source": "T1021",
+      "relation": "PREDICTED_NEXT_TTP",
+      "target": "T1014",
+      "confidence": 21.1,
+      "status": "hypothesis"
+    },
+    {
+      "source": "T1021",
+      "relation": "PREDICTED_NEXT_TTP",
+      "target": "T1032",
+      "confidence": 19.6,
+      "status": "hypothesis"
+    }
+  ]
+}

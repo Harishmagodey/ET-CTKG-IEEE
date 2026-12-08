@@ -1,0 +1,73 @@
+{
+  "report_id": "Query_T1059",
+  "nodes": [
+    {
+      "id": "Unknown-APT",
+      "type": "ThreatActor"
+    },
+    {
+      "id": "Query_T1059",
+      "type": "Report"
+    },
+    {
+      "id": "E1",
+      "type": "Event",
+      "trust": 0.98
+    },
+    {
+      "id": "T1059",
+      "type": "Technique"
+    },
+    {
+      "id": "Execution",
+      "type": "Tactic"
+    }
+  ],
+  "edges": [
+    {
+      "source": "Unknown-APT",
+      "relation": "REPORTED_IN",
+      "target": "Query_T1059",
+      "trust": 1.0
+    },
+    {
+      "source": "Query_T1059",
+      "relation": "OBSERVED_EVENT",
+      "target": "E1",
+      "trust": 0.98
+    },
+    {
+      "source": "E1",
+      "relation": "MAPS_TO",
+      "target": "T1059",
+      "trust": 0.98
+    },
+    {
+      "source": "T1059",
+      "relation": "HAS_TACTIC",
+      "target": "Execution",
+      "trust": 1.0
+    },
+    {
+      "source": "T1059",
+      "relation": "PREDICTED_NEXT_TTP",
+      "target": "T1027",
+      "confidence": 24.4,
+      "status": "hypothesis"
+    },
+    {
+      "source": "T1059",
+      "relation": "PREDICTED_NEXT_TTP",
+      "target": "T1082",
+      "confidence": 20.7,
+      "status": "hypothesis"
+    },
+    {
+      "source": "T1059",
+      "relation": "PREDICTED_NEXT_TTP",
+      "target": "T1014",
+      "confidence": 19.3,
+      "status": "hypothesis"
+    }
+  ]
+}

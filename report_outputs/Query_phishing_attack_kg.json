@@ -1,0 +1,21 @@
+{
+  "report_id": "Query_phishing_attack",
+  "nodes": [
+    {
+      "id": "Unknown-APT",
+      "type": "ThreatActor"
+    },
+    {
+      "id": "Query_phishing_attack",
+      "type": "Report"
+    }
+  ],
+  "edges": [
+    {
+      "source": "Unknown-APT",
+      "relation": "REPORTED_IN",
+      "target": "Query_phishing_attack",
+      "trust": 1.0
+    }
+  ]
+}

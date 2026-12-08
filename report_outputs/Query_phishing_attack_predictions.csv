@@ -1,0 +1,31 @@
+ReportID,Model,Rank,Predicted_Next_TTP,Confidence_%,RawScore
+Query_phishing_attack,Markov Chain,1,T1105,52.7,11.5
+Query_phishing_attack,Markov Chain,2,T1059,21.4,10.6
+Query_phishing_attack,Markov Chain,3,T1071,13.0,10.1
+Query_phishing_attack,Markov Chain,4,T1082,10.6,9.9
+Query_phishing_attack,Markov Chain,5,T1083,2.2,8.3
+Query_phishing_attack,TransE,1,T1001,20.0,0.0
+Query_phishing_attack,TransE,2,T1002,20.0,0.0
+Query_phishing_attack,TransE,3,T1003,20.0,0.0
+Query_phishing_attack,TransE,4,T1004,20.0,0.0
+Query_phishing_attack,TransE,5,T1005,20.0,0.0
+Query_phishing_attack,GAT / R-GCN,1,T1071,41.7,6.4312
+Query_phishing_attack,GAT / R-GCN,2,T1030,37.9,6.3367
+Query_phishing_attack,GAT / R-GCN,3,T1217,16.7,5.5154
+Query_phishing_attack,GAT / R-GCN,4,T1007,2.5,3.6202
+Query_phishing_attack,GAT / R-GCN,5,T1134,1.2,2.9181
+Query_phishing_attack,Temporal GNN,1,T1105,40.9,0.1719
+Query_phishing_attack,Temporal GNN,2,T1071,20.6,-0.5112
+Query_phishing_attack,Temporal GNN,3,T1059,14.0,-0.8962
+Query_phishing_attack,Temporal GNN,4,T1083,12.5,-1.01
+Query_phishing_attack,Temporal GNN,5,T1027,11.9,-1.0593
+Query_phishing_attack,GRU-Sequence,1,T1003,27.3,-0.7472
+Query_phishing_attack,GRU-Sequence,2,T1071,19.8,-1.0709
+Query_phishing_attack,GRU-Sequence,3,T1105,19.3,-1.0958
+Query_phishing_attack,GRU-Sequence,4,T1113,17.1,-1.2153
+Query_phishing_attack,GRU-Sequence,5,T1036,16.5,-1.2492
+Query_phishing_attack,ET-CTKG,1,T1027,21.8,0.9805
+Query_phishing_attack,ET-CTKG,2,T1014,20.4,0.9177
+Query_phishing_attack,ET-CTKG,3,T1059,19.9,0.8935
+Query_phishing_attack,ET-CTKG,4,T1082,19.7,0.8833
+Query_phishing_attack,ET-CTKG,5,T1032,18.1,0.7972

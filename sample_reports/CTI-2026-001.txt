@@ -1,0 +1,7 @@
+﻿CYBER THREAT INTELLIGENCE REPORT
+Report ID: CTI-2026-001 | Threat category: Targeted intrusion
+Threat Actor: APT-Example
+Malware: ExampleLoader
+
+Executive Summary:
+A threat actor targeted an enterprise organization through a spear-phishing email containing a malicious attachment (T1566.001). After the victim opened the attachment (T1204.002), a malicious script executed PowerShell commands (T1059.001) to establish communication with external C2 infrastructure 198.51.100.25. The attacker subsequently collected system information (T1082), accessed stored credentials (T1003), and used remote services (T1021) to move laterally across the enterprise network.
